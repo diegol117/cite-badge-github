@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CiteBadge — Academic &amp; Open-Source SVG/PNG Badge Generator</title>
+  <meta
+    name="description"
+    content="Generate and download modern SVG or PNG profile cards for your GitHub README combining live metrics from GitHub, ORCID, and OpenAlex with Web of Science and Google Scholar links."
+  />
+  <meta
+    name="keywords"
+    content="CiteBadge, GitHub README badge, ORCID badge, OpenAlex metrics, h-index badge, Google Scholar badge, Web of Science, academic developer card, SVG badge generator"
+  />
+  <meta name="author" content="Diego Linares" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090c14" />
+
+  <link rel="canonical" href="https://diegol117.github.io/cite-badge-github/" />
+
+  <!-- Open Graph / Social SEO -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="CiteBadge" />
+  <meta property="og:url" content="https://diegol117.github.io/cite-badge-github/" />
+  <meta property="og:title" content="CiteBadge — Academic &amp; Open-Source Profile Badges in SVG and PNG" />
+  <meta
+    property="og:description"
+    content="Combine GitHub repos &amp; stars with ORCID publications, OpenAlex citations &amp; h-index, plus Web of Science and Google Scholar links in one downloadable README card."
+  />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="es_ES" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CiteBadge — Academic &amp; Open-Source Badge Generator" />
+  <meta
+    name="twitter:description"
+    content="Create live SVG and PNG developer + researcher cards for GitHub READMEs powered by GitHub, ORCID, and OpenAlex."
+  />
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="apple-touch-icon" href="./favicon.svg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "CiteBadge",
+      "url": "https://diegol117.github.io/cite-badge-github/",
+      "description": "Browser-based generator for academic and open-source SVG/PNG profile badges combining GitHub, ORCID, OpenAlex, Web of Science, and Google Scholar.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "All",
+      "inLanguage": ["en", "es"],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "Diego Linares",
+        "url": "https://diegol117.github.io/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./" aria-label="CiteBadge Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"></path>
+            <path d="M9.5 12.2l1.8 1.8 3.5-3.8"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">CiteBadge</span>
+          <span class="brand-sub" data-i18n="brandSub">Research × Code</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <div class="social-icons" aria-label="Personal links and social networks" data-i18n-aria="socialAria">
+          <a class="icon-btn" href="https://github.com/diegol117/cite-badge-github" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub · cite-badge-github">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"></path>
+            </svg>
+          </a>
+          <a class="icon-btn" href="https://diegol117.github.io/" target="_blank" rel="noopener noreferrer" aria-label="Personal website" title="Personal website">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 3.172 3 10.5V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.5l-9-7.328Z"></path>
+            </svg>
+          </a>
+          <a class="icon-btn" href="https://www.linkedin.com/in/diegolinares117/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M19 3A2 2 0 0 1 21 5v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14ZM8.34 10.03H5.67V18h2.67v-7.97ZM7 5.75a1.55 1.55 0 1 0 0 3.1 1.55 1.55 0 0 0 0-3.1ZM18.33 13.1c0-2.16-1.15-3.17-2.69-3.17-1.24 0-1.8.68-2.11 1.16v-1.06h-2.66V18h2.66v-4.18c0-.22.02-.45.08-.61.18-.45.58-.92 1.26-.92.89 0 1.24.69 1.24 1.7V18h2.67l-.45-4.9Z"></path>
+            </svg>
+          </a>
+        </div>
+
+        <button
+          type="button"
+          id="lang-toggle"
+          class="lang-btn"
+          aria-label="Switch language to Spanish"
+          title="Switch language"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18"></path>
+            <path d="M12 3a14.5 14.5 0 0 1 0 18"></path>
+            <path d="M12 3a14.5 14.5 0 0 0 0 18"></path>
+          </svg>
+          <span id="lang-label">ES</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="hero">
+      <div class="hero-badge">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span data-i18n="heroPill">100% Client-Side · GitHub · ORCID · OpenAlex · WoS · Scholar</span>
+      </div>
+      <h1 data-i18n="heroTitle">Your scientific &amp; open-source impact in one crisp README badge</h1>
+      <p data-i18n-html="heroSubtitle">
+        Fetch live public metrics directly from your browser, connect your
+        <strong>OpenAlex</strong>, <strong>Web of Science</strong>, and <strong>Google Scholar</strong> profiles,
+        and export a high-res <code>SVG</code> or <code>PNG</code> ready for your <code>README.md</code>.
+      </p>
+    </section>
+
+    <div class="workspace">
+      <!-- Configuration Panel -->
+      <section class="card config-card" aria-labelledby="config-heading">
+        <div class="card-head">
+          <h2 id="config-heading" data-i18n="configHeading">Profiles &amp; Customization</h2>
+          <span class="step-badge" data-i18n="configTag">Live API</span>
+        </div>
+
+        <form id="badge-form" class="form" novalidate>
+          <div class="field">
+            <label for="github-input" data-i18n="githubLabel">GitHub Username</label>
+            <input
+              id="github-input"
+              name="github"
+              type="text"
+              placeholder="username"
+              data-i18n-placeholder="githubPlaceholder"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="orcid-input" data-i18n="orcidLabel">ORCID iD</label>
+            <input
+              id="orcid-input"
+              name="orcid"
+              type="text"
+              placeholder="0000-0000-0000-0000"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            />
+            <small class="hint" data-i18n="orcidHint">Also used to auto-discover your OpenAlex author profile.</small>
+          </div>
+
+          <div class="field">
+            <label for="openalex-input">
+              <span data-i18n="openalexLabel">OpenAlex Author ID</span>
+              <span class="opt" data-i18n="optionalTag">(optional)</span>
+            </label>
+            <input
+              id="openalex-input"
+              name="openalex"
+              type="text"
+              placeholder="A0000000000 (blank = auto via ORCID)"
+              data-i18n-placeholder="openalexPlaceholder"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="wos-input">
+                <span data-i18n="wosLabel">Web of Science ID</span>
+                <span class="opt" data-i18n="optShort">(opt.)</span>
+              </label>
+              <input
+                id="wos-input"
+                name="wos"
+                type="text"
+                placeholder="AAA-0000-2026"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+
+            <div class="field">
+              <label for="scholar-input">
+                <span data-i18n="scholarLabel">Google Scholar</span>
+                <span class="opt" data-i18n="optShort">(opt.)</span>
+              </label>
+              <input
+                id="scholar-input"
+                name="scholar"
+                type="text"
+                placeholder="Profile ID or URL"
+                data-i18n-placeholder="scholarPlaceholder"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+          </div>
+
+          <button type="submit" id="fetch-btn" class="primary-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+            <span id="fetch-btn-text" data-i18n="fetchBtn">Fetch Live Metrics</span>
+          </button>
+
+          <div class="divider"></div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="theme-select" data-i18n="themeLabel">Badge Theme</label>
+              <select id="theme-select" name="theme">
+                <option value="dark" selected data-i18n="themeDark">Dark</option>
+                <option value="light" data-i18n="themeLight">Light</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="accent-input" data-i18n="accentLabel">Accent Color</label>
+              <div class="color-picker-wrap">
+                <input id="accent-color" type="color" value="#38bdf8" aria-label="Visual color picker" data-i18n-aria="colorPickerAria" />
+                <input
+                  id="accent-input"
+                  name="accent"
+                  type="text"
+                  maxlength="6"
+                  placeholder="38bdf8"
+                  spellcheck="false"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="asset-path-input" data-i18n="assetPathLabel">Repository Asset Path (for snippet)</label>
+            <input
+              id="asset-path-input"
+              type="text"
+              placeholder="./assets/citebadge.svg"
+              spellcheck="false"
+            />
+          </div>
+
+          <details class="manual-box">
+            <summary data-i18n="manualSummary">Manual metric overrides (useful for Google Scholar / WoS)</summary>
+            <div class="manual-grid">
+              <div class="field">
+                <label for="m-name" data-i18n="manualName">Display Name</label>
+                <input id="m-name" type="text" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="m-repos" data-i18n="metricRepos">Repos</label>
+                <input id="m-repos" type="text" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="m-stars" data-i18n="metricStars">Stars</label>
+                <input id="m-stars" type="text" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="m-pubs" data-i18n="metricPubs">Publications</label>
+                <input id="m-pubs" type="text" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="m-cites" data-i18n="metricCites">Citations</label>
+                <input id="m-cites" type="text" placeholder="Auto" />
+              </div>
+              <div class="field">
+                <label for="m-hindex">h-index</label>
+                <input id="m-hindex" type="text" placeholder="Auto" />
+              </div>
+            </div>
+          </details>
+
+          <p id="form-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <!-- Preview, Export & Snippets Panel -->
+      <section class="card preview-card" aria-labelledby="preview-heading">
+        <div class="preview-header">
+          <h2 id="preview-heading" data-i18n="previewHeading">Live Preview</h2>
+          <span id="preview-status" class="status-tag" data-i18n="statusReady">Ready</span>
+        </div>
+
+        <div id="preview-stage" class="preview-stage"></div>
+
+        <div class="action-bar">
+          <button type="button" id="download-svg-btn" class="action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span data-i18n="dlSvg">Download SVG</span>
+          </button>
+          <button type="button" id="download-png-btn" class="action-btn secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span data-i18n="dlPng">Download PNG (2x)</span>
+          </button>
+          <button type="button" id="share-url-btn" class="action-btn secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <span id="share-url-text" data-i18n="shareUrl">Copy Config Link</span>
+          </button>
+        </div>
+
+        <div class="code-blocks">
+          <div class="code-group">
+            <div class="code-header">
+              <span data-i18n="mdHeader">Markdown (README.md — badge + clickable links)</span>
+              <button type="button" class="copy-btn" data-target="markdown-code" data-i18n="copyBtn">Copy</button>
+            </div>
+            <pre><code id="markdown-code"></code></pre>
+          </div>
+
+          <div class="code-group">
+            <div class="code-header">
+              <span>HTML</span>
+              <button type="button" class="copy-btn" data-target="html-code" data-i18n="copyBtn">Copy</button>
+            </div>
+            <pre><code id="html-code"></code></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p data-i18n="footerText">
+        Runs 100% in your browser on GitHub Pages. Live metrics from GitHub, ORCID &amp; OpenAlex; profile pills and links for Web of Science &amp; Google Scholar.
+      </p>
+      <p class="footer-meta">
+        <span>CiteBadge</span> ·
+        <a href="https://github.com/diegol117/cite-badge-github" target="_blank" rel="noopener noreferrer">diegol117/cite-badge-github</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
