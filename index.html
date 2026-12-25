@@ -127,7 +127,7 @@
             <path d="M12 3a14.5 14.5 0 0 1 0 18"></path>
             <path d="M12 3a14.5 14.5 0 0 0 0 18"></path>
           </svg>
-          <span id="lang-label">ES</span>
+          <span id="lang-label">EN</span>
         </button>
       </div>
     </div>
@@ -245,13 +245,24 @@
 
           <div class="field-row">
             <div class="field">
+              <label for="preset-select" data-i18n="presetLabel">Card Style</label>
+              <select id="preset-select" name="preset">
+                <option value="aurora" selected data-i18n="presetAurora">Aurora Glow</option>
+                <option value="minimal" data-i18n="presetMinimal">Minimal Pro</option>
+                <option value="journal" data-i18n="presetJournal">Academic Journal</option>
+              </select>
+            </div>
+
+            <div class="field">
               <label for="theme-select" data-i18n="themeLabel">Badge Theme</label>
               <select id="theme-select" name="theme">
                 <option value="dark" selected data-i18n="themeDark">Dark</option>
                 <option value="light" data-i18n="themeLight">Light</option>
               </select>
             </div>
+          </div>
 
+          <div class="field-row">
             <div class="field">
               <label for="accent-input" data-i18n="accentLabel">Accent Color</label>
               <div class="color-picker-wrap">
@@ -266,16 +277,31 @@
                 />
               </div>
             </div>
+
+            <div class="field">
+              <label for="asset-path-input" data-i18n="assetPathLabel">Asset Path</label>
+              <input
+                id="asset-path-input"
+                type="text"
+                placeholder="./assets/citebadge.svg"
+                spellcheck="false"
+              />
+            </div>
           </div>
 
-          <div class="field">
-            <label for="asset-path-input" data-i18n="assetPathLabel">Repository Asset Path (for snippet)</label>
-            <input
-              id="asset-path-input"
-              type="text"
-              placeholder="./assets/citebadge.svg"
-              spellcheck="false"
-            />
+          <div class="toggle-row">
+            <label class="check-item">
+              <input id="highlight-top-toggle" type="checkbox" checked />
+              <span data-i18n="highlightTop">Highlight strongest metric</span>
+            </label>
+            <label class="check-item">
+              <input id="auto-theme-toggle" type="checkbox" checked />
+              <span data-i18n="autoThemeSnippet">README auto dark/light</span>
+            </label>
+            <label class="check-item">
+              <input id="zero-label-toggle" type="checkbox" />
+              <span data-i18n="zeroAsNew">Show "New" on 0 citations</span>
+            </label>
           </div>
 
           <details class="manual-box">
@@ -316,7 +342,7 @@
       <section class="card preview-card" aria-labelledby="preview-heading">
         <div class="preview-header">
           <h2 id="preview-heading" data-i18n="previewHeading">Live Preview</h2>
-          <span id="preview-status" class="status-tag" data-i18n="statusReady">Ready</span>
+          <span id="preview-status" class="status-tag" data-i18n="statusReady">Enter your profiles</span>
         </div>
 
         <div id="preview-stage" class="preview-stage"></div>
@@ -350,7 +376,7 @@
         <div class="code-blocks">
           <div class="code-group">
             <div class="code-header">
-              <span data-i18n="mdHeader">Markdown (README.md — badge + clickable links)</span>
+              <span data-i18n="mdHeader">Markdown (README.md — badge + shield chips)</span>
               <button type="button" class="copy-btn" data-target="markdown-code" data-i18n="copyBtn">Copy</button>
             </div>
             <pre><code id="markdown-code"></code></pre>
@@ -358,7 +384,7 @@
 
           <div class="code-group">
             <div class="code-header">
-              <span>HTML</span>
+              <span data-i18n="htmlHeader">HTML (README.md — centered + auto dark/light)</span>
               <button type="button" class="copy-btn" data-target="html-code" data-i18n="copyBtn">Copy</button>
             </div>
             <pre><code id="html-code"></code></pre>

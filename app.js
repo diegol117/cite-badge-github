@@ -1,30 +1,56 @@
 /**
- * CiteBadge — Static Academic & Open-Source Badge Generator
- * Fetches live metrics from GitHub, ORCID, and OpenAlex in the browser,
- * adds pills and links for Web of Science and Google Scholar, and exports SVG / PNG.
- * Default language: English (with Spanish toggle). Starts with empty inputs.
+ * CiteBadge — Static Academic & Open-Source Badge Generator v3
+ * Redesigns the SVG card with presets (Aurora Glow, Minimal Pro, Academic Journal),
+ * micro-icons, top metric highlight, brand-tinted profile pills, shield chips in Markdown,
+ * and automatic prefers-color-scheme <picture> snippets for README.md.
  */
 
 const THEMES = {
   dark: {
-    bg: "#0f1420",
-    bg2: "#141b2d",
-    cardBg: "#172033",
-    border: "#253149",
+    bg: "#0b101b",
+    bg2: "#131c31",
+    cardBg: "#162036",
+    border: "#2a3958",
     textPrimary: "#f8fafc",
     textSecondary: "#94a3b8",
     accent: "#38bdf8",
-    badgeBg: "#0b101b",
+    accent2: "#818cf8",
+    badgeBg: "#0d1424",
   },
   light: {
     bg: "#ffffff",
-    bg2: "#f8fafc",
-    cardBg: "#f1f5f9",
-    border: "#e2e8f0",
+    bg2: "#f1f5f9",
+    cardBg: "#f8fafc",
+    border: "#cbd5e1",
     textPrimary: "#0f172a",
-    textSecondary: "#64748b",
+    textSecondary: "#475569",
     accent: "#0284c7",
-    badgeBg: "#f8fafc",
+    accent2: "#4f46e5",
+    badgeBg: "#f1f5f9",
+  },
+};
+
+const PRESETS = {
+  aurora: {
+    radius: 16,
+    boxRadius: 11,
+    glowOpacity: 0.34,
+    borderGradient: true,
+    topBarFull: true,
+  },
+  minimal: {
+    radius: 12,
+    boxRadius: 8,
+    glowOpacity: 0.08,
+    borderGradient: false,
+    topBarFull: false,
+  },
+  journal: {
+    radius: 14,
+    boxRadius: 9,
+    glowOpacity: 0.18,
+    borderGradient: true,
+    topBarFull: false,
   },
 };
 
@@ -54,12 +80,19 @@ const I18N = {
     scholarPlaceholder: "Profile ID or URL",
     fetchBtn: "Fetch Live Metrics",
     fetchingBtn: "Fetching...",
+    presetLabel: "Card Style",
+    presetAurora: "Aurora Glow",
+    presetMinimal: "Minimal Pro",
+    presetJournal: "Academic Journal",
     themeLabel: "Badge Theme",
     themeDark: "Dark",
     themeLight: "Light",
     accentLabel: "Accent Color",
     colorPickerAria: "Visual color picker",
-    assetPathLabel: "Repository Asset Path (for snippet)",
+    assetPathLabel: "Asset Path",
+    highlightTop: "Highlight strongest metric",
+    autoThemeSnippet: "README auto dark/light",
+    zeroAsNew: 'Show "New" on 0 citations',
     manualSummary: "Manual metric overrides (useful for Google Scholar / WoS)",
     manualName: "Display Name",
     metricRepos: "Repos",
@@ -77,7 +110,8 @@ const I18N = {
     shareUrl: "Copy Config Link",
     linkCopied: "Link copied!",
     copyError: "Copy failed",
-    mdHeader: "Markdown (README.md — badge + clickable links)",
+    mdHeader: "Markdown (README.md — badge + shield chips)",
+    htmlHeader: "HTML (README.md — centered + auto dark/light)",
     copyBtn: "Copy",
     copiedBtn: "Copied!",
     errGithub: "Please enter a valid GitHub username.",
@@ -86,6 +120,7 @@ const I18N = {
     defaultUsername: "username",
     badgeAlt: (user) => `CiteBadge for ${user}`,
     followers: "followers",
+    newLabel: "New",
     footerText:
       "Runs 100% in your browser on GitHub Pages. Live metrics from GitHub, ORCID & OpenAlex; profile pills and links for Web of Science & Google Scholar.",
   },
@@ -114,12 +149,19 @@ const I18N = {
     scholarPlaceholder: "ID o URL del perfil",
     fetchBtn: "Consultar datos en vivo",
     fetchingBtn: "Consultando...",
+    presetLabel: "Estilo de tarjeta",
+    presetAurora: "Aurora Glow",
+    presetMinimal: "Minimal Pro",
+    presetJournal: "Academic Journal",
     themeLabel: "Tema de la tarjeta",
     themeDark: "Oscuro",
     themeLight: "Claro",
     accentLabel: "Color de acento",
     colorPickerAria: "Selector visual de color",
-    assetPathLabel: "Ruta del archivo en tu repo (para el snippet)",
+    assetPathLabel: "Ruta del asset",
+    highlightTop: "Resaltar métrica más alta",
+    autoThemeSnippet: "README oscuro/claro auto",
+    zeroAsNew: 'Mostrar "New" en 0 citas',
     manualSummary: "Ajuste manual de métricas (útil para Google Scholar / WoS)",
     manualName: "Nombre visible",
     metricRepos: "Repos",
@@ -137,7 +179,8 @@ const I18N = {
     shareUrl: "Copiar enlace de configuración",
     linkCopied: "¡Enlace copiado!",
     copyError: "Error al copiar",
-    mdHeader: "Markdown (README.md — tarjeta + enlaces clicables)",
+    mdHeader: "Markdown (README.md — tarjeta + chips shield)",
+    htmlHeader: "HTML (README.md — centrado + oscuro/claro auto)",
     copyBtn: "Copiar",
     copiedBtn: "¡Copiado!",
     errGithub: "Ingresa un usuario de GitHub válido.",
@@ -146,6 +189,7 @@ const I18N = {
     defaultUsername: "usuario",
     badgeAlt: (user) => `CiteBadge de ${user}`,
     followers: "followers",
+    newLabel: "New",
     footerText:
       "Funciona 100 % en el navegador sobre GitHub Pages. Datos en vivo desde GitHub, ORCID y OpenAlex; insignias y enlaces para Web of Science y Google Scholar.",
   },
@@ -164,10 +208,14 @@ const els = {
   openalex: document.getElementById("openalex-input"),
   wos: document.getElementById("wos-input"),
   scholar: document.getElementById("scholar-input"),
+  preset: document.getElementById("preset-select"),
   theme: document.getElementById("theme-select"),
   accentColor: document.getElementById("accent-color"),
   accentInput: document.getElementById("accent-input"),
   assetPath: document.getElementById("asset-path-input"),
+  highlightTop: document.getElementById("highlight-top-toggle"),
+  autoTheme: document.getElementById("auto-theme-toggle"),
+  zeroAsNew: document.getElementById("zero-label-toggle"),
   fetchBtn: document.getElementById("fetch-btn"),
   fetchBtnText: document.getElementById("fetch-btn-text"),
   error: document.getElementById("form-error"),
@@ -204,10 +252,10 @@ let fetchedData = {
 };
 
 let currentSvg = "";
-let currentHeight = 176;
+let currentHeight = 186;
 
 /* ==========================================================================
-   Internationalization (Default: English, Toggle: Spanish)
+   Internationalization
    ========================================================================== */
 
 function t(key, arg) {
@@ -223,30 +271,22 @@ function applyLanguage(lang) {
 
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
-    if (I18N[currentLang][key] !== undefined) {
-      el.textContent = t(key);
-    }
+    if (I18N[currentLang][key] !== undefined) el.textContent = t(key);
   });
 
   document.querySelectorAll("[data-i18n-html]").forEach((el) => {
     const key = el.getAttribute("data-i18n-html");
-    if (I18N[currentLang][key] !== undefined) {
-      el.innerHTML = t(key);
-    }
+    if (I18N[currentLang][key] !== undefined) el.innerHTML = t(key);
   });
 
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     const key = el.getAttribute("data-i18n-placeholder");
-    if (I18N[currentLang][key] !== undefined) {
-      el.setAttribute("placeholder", t(key));
-    }
+    if (I18N[currentLang][key] !== undefined) el.setAttribute("placeholder", t(key));
   });
 
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     const key = el.getAttribute("data-i18n-aria");
-    if (I18N[currentLang][key] !== undefined) {
-      el.setAttribute("aria-label", t(key));
-    }
+    if (I18N[currentLang][key] !== undefined) el.setAttribute("aria-label", t(key));
   });
 
   els.langLabel.textContent = t("switchLangLabel");
@@ -262,7 +302,7 @@ els.langToggle.addEventListener("click", () => {
 });
 
 /* ==========================================================================
-   Utilities & ID Normalization
+   Utilities & Normalization
    ========================================================================== */
 
 function escapeXml(str) {
@@ -274,14 +314,21 @@ function escapeXml(str) {
     .replace(/'/g, "&apos;");
 }
 
-function formatMetric(value) {
+function formatMetric(value, options = {}) {
   if (value === null || value === undefined || value === "") return "—";
   if (typeof value === "string" && isNaN(Number(value))) return value;
   const num = Number(value);
   if (Number.isNaN(num)) return "—";
+  if (num === 0 && options.zeroAsNew) return t("newLabel");
   if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
   if (num >= 1_000) return `${(num / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
   return String(num);
+}
+
+function numericMetric(value) {
+  if (value === null || value === undefined || value === "") return -1;
+  const n = Number(value);
+  return Number.isNaN(n) ? -1 : n;
 }
 
 function getInitials(name) {
@@ -312,7 +359,7 @@ function parseScholar(raw) {
       return { id, url: s };
     }
   } catch {
-    // Fallback to raw ID
+    // Fallback
   }
   return {
     id: s,
@@ -340,7 +387,7 @@ function setStatus(key, type = "", arg = null) {
 }
 
 /* ==========================================================================
-   Public API Queries (CORS)
+   Public API Queries
    ========================================================================== */
 
 async function fetchJson(url, headers = {}) {
@@ -411,8 +458,23 @@ async function fetchAllMetrics(github, orcid, openAlexRaw) {
 }
 
 /* ==========================================================================
-   SVG & Snippet Generation
+   SVG Icons & Card Renderer
    ========================================================================== */
+
+function metricIconSvg(key, color) {
+  switch (key) {
+    case "repos":
+      return `<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h3l1.5 1.5h5.5A1.5 1.5 0 0 1 16 9v5.5a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 3 14.5v-7Z" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    case "stars":
+      return `<path d="m9.5 3.3 1.85 3.75 4.14.6-3 2.92.71 4.13-3.71-1.95-3.71 1.95.71-4.13-3-2.92 4.14-.6L9.5 3.3Z" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    case "pubs":
+      return `<path d="M5.5 3.5h7l2.5 2.5v9.5a1 1 0 0 1-1 1h-8.5a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z" fill="none" stroke="${color}" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.5 10h4M7.5 12.8h3" stroke="${color}" stroke-width="1.3" stroke-linecap="round"/>`;
+    case "cites":
+      return `<path d="M5.2 7.2h3.1v3.2c0 1.8-1 2.9-2.7 3.4M11.7 7.2h3.1v3.2c0 1.8-1 2.9-2.7 3.4" fill="none" stroke="${color}" stroke-width="1.4" stroke-linecap="round"/>`;
+    default:
+      return `<path d="M4 15v-4M9.5 15V7M15 15v-6" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>`;
+  }
+}
 
 function getFormState() {
   const github = els.github.value.trim();
@@ -420,17 +482,35 @@ function getFormState() {
   const openalex = parseOpenAlexId(els.openalex.value);
   const wos = parseWos(els.wos.value);
   const scholar = parseScholar(els.scholar.value);
+  const preset = PRESETS[els.preset.value] ? els.preset.value : "aurora";
   const theme = els.theme.value === "light" ? "light" : "dark";
   const rawAccent = els.accentInput.value.trim().replace(/^#/, "");
   const accent = HEX_RE.test(rawAccent) ? rawAccent.toLowerCase() : "";
   const assetPath = els.assetPath.value.trim() || "./assets/citebadge.svg";
 
-  return { github, orcid, openalex, wos, scholar, theme, accent, assetPath };
+  return {
+    github,
+    orcid,
+    openalex,
+    wos,
+    scholar,
+    preset,
+    theme,
+    accent,
+    assetPath,
+    highlightTop: els.highlightTop.checked,
+    autoTheme: els.autoTheme.checked,
+    zeroAsNew: els.zeroAsNew.checked,
+  };
 }
 
-function buildSvg(state) {
-  const palette = { ...(THEMES[state.theme] || THEMES.dark) };
-  if (state.accent) palette.accent = `#${state.accent}`;
+function buildSvg(state, overrideTheme = null) {
+  const activeTheme = overrideTheme || state.theme;
+  const palette = { ...(THEMES[activeTheme] || THEMES.dark) };
+  const preset = PRESETS[state.preset] || PRESETS.aurora;
+  if (state.accent) {
+    palette.accent = `#${state.accent}`;
+  }
 
   const pick = (manualEl, fetchedVal) => {
     const v = manualEl.value.trim();
@@ -442,36 +522,62 @@ function buildSvg(state) {
     fetchedData.name || state.github || t("defaultResearcher")
   );
 
-  const metrics = [
-    { label: "Repos", value: formatMetric(pick(els.manual.repos, fetchedData.repos)) },
-    { label: "Stars", value: formatMetric(pick(els.manual.stars, fetchedData.stars)) },
-    { label: "Publications", value: formatMetric(pick(els.manual.pubs, fetchedData.publications)) },
-    { label: "Citations", value: formatMetric(pick(els.manual.cites, fetchedData.citations)) },
-    { label: "h-index", value: formatMetric(pick(els.manual.hindex, fetchedData.hIndex)) },
+  const rawMetrics = [
+    { key: "repos", label: "Repos", raw: pick(els.manual.repos, fetchedData.repos) },
+    { key: "stars", label: "Stars", raw: pick(els.manual.stars, fetchedData.stars) },
+    { key: "pubs", label: "Publications", raw: pick(els.manual.pubs, fetchedData.publications) },
+    { key: "cites", label: "Citations", raw: pick(els.manual.cites, fetchedData.citations), isCites: true },
+    { key: "hindex", label: "h-index", raw: pick(els.manual.hindex, fetchedData.hIndex) },
   ];
+
+  const maxVal = Math.max(...rawMetrics.map((m) => numericMetric(m.raw)));
+  const metrics = rawMetrics.map((m) => {
+    const num = numericMetric(m.raw);
+    const isTop = state.highlightTop && maxVal > 0 && num === maxVal;
+    return {
+      ...m,
+      value: formatMetric(m.raw, { zeroAsNew: m.isCites && state.zeroAsNew }),
+      isTop,
+    };
+  });
 
   const extraPills = [];
   const oaId = state.openalex || fetchedData.openAlexId;
   if (oaId) {
-    extraPills.push({ label: `OpenAlex · ${oaId}`, dot: "#38bdf8" });
+    extraPills.push({
+      label: `OpenAlex · ${oaId}`,
+      dot: "#38bdf8",
+      bg: activeTheme === "dark" ? "rgba(56,189,248,0.10)" : "rgba(2,132,199,0.08)",
+      stroke: activeTheme === "dark" ? "rgba(56,189,248,0.32)" : "rgba(2,132,199,0.28)",
+    });
   }
   if (state.wos.id) {
-    extraPills.push({ label: `WoS · ${truncate(state.wos.id, 16)}`, dot: "#7c3aed" });
+    extraPills.push({
+      label: `WoS · ${truncate(state.wos.id, 16)}`,
+      dot: "#8b5cf6",
+      bg: activeTheme === "dark" ? "rgba(139,92,246,0.12)" : "rgba(124,58,237,0.08)",
+      stroke: activeTheme === "dark" ? "rgba(139,92,246,0.35)" : "rgba(124,58,237,0.28)",
+    });
   }
   if (state.scholar.url) {
-    extraPills.push({ label: "Google Scholar", dot: "#4285f4" });
+    extraPills.push({
+      label: "Google Scholar",
+      dot: "#4285f4",
+      bg: activeTheme === "dark" ? "rgba(66,133,244,0.12)" : "rgba(66,133,244,0.08)",
+      stroke: activeTheme === "dark" ? "rgba(66,133,244,0.35)" : "rgba(66,133,244,0.28)",
+    });
   }
 
-  const width = 560;
+  const width = 580;
   const hasExtraRow = extraPills.length > 0;
-  const height = hasExtraRow ? 208 : 176;
+  const height = hasExtraRow ? 218 : 186;
   currentHeight = height;
 
   const padX = 20;
   const gap = 8;
   const boxWidth = (width - padX * 2 - gap * (metrics.length - 1)) / metrics.length;
-  const boxY = 86;
-  const boxHeight = 62;
+  const boxY = 90;
+  const boxHeight = 68;
 
   const safeName = escapeXml(truncate(displayName, 34));
   const safeGithub = escapeXml(state.github || t("defaultUsername"));
@@ -489,11 +595,24 @@ function buildSvg(state) {
   const metricBoxes = metrics
     .map((m, i) => {
       const x = padX + i * (boxWidth + gap);
+      const fill = m.isTop
+        ? activeTheme === "dark"
+          ? "rgba(56,189,248,0.13)"
+          : "rgba(2,132,199,0.09)"
+        : palette.cardBg;
+      const stroke = m.isTop ? palette.accent : palette.border;
+      const strokeW = m.isTop ? "1.35" : "1";
+      const valColor = m.isTop ? palette.accent : palette.textPrimary;
+      const iconColor = m.isTop ? palette.accent : palette.textSecondary;
+
       return `
     <g transform="translate(${x.toFixed(1)}, ${boxY})">
-      <rect width="${boxWidth.toFixed(1)}" height="${boxHeight}" rx="10" fill="${palette.cardBg}" stroke="${palette.border}" stroke-width="1" />
-      <text x="${(boxWidth / 2).toFixed(1)}" y="29" text-anchor="middle" fill="${palette.textPrimary}" font-size="17" font-weight="700">${escapeXml(m.value)}</text>
-      <text x="${(boxWidth / 2).toFixed(1)}" y="48" text-anchor="middle" fill="${palette.textSecondary}" font-size="10.5" font-weight="500">${escapeXml(m.label)}</text>
+      <rect width="${boxWidth.toFixed(1)}" height="${boxHeight}" rx="${preset.boxRadius}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}" />
+      <g transform="translate(${(boxWidth / 2 - 9.5).toFixed(1)}, 8)">
+        ${metricIconSvg(m.key, iconColor)}
+      </g>
+      <text x="${(boxWidth / 2).toFixed(1)}" y="41" text-anchor="middle" fill="${valColor}" font-size="17.5" font-weight="800">${escapeXml(m.value)}</text>
+      <text x="${(boxWidth / 2).toFixed(1)}" y="57.5" text-anchor="middle" fill="${palette.textSecondary}" font-size="10.2" font-weight="600">${escapeXml(m.label)}</text>
     </g>`;
     })
     .join("");
@@ -501,18 +620,21 @@ function buildSvg(state) {
   let pillCursorX = padX;
   const extraPillsSvg = extraPills
     .map((pill) => {
-      const pillW = Math.min(200, Math.max(106, pill.label.length * 6.3 + 28));
+      const pillW = Math.min(205, Math.max(112, pill.label.length * 6.4 + 30));
       const x = pillCursorX;
       pillCursorX += pillW + 8;
       return `
-    <g transform="translate(${x.toFixed(1)}, 159)">
-      <rect width="${pillW.toFixed(1)}" height="23" rx="11.5" fill="${palette.badgeBg}" stroke="${palette.border}" stroke-width="1" />
-      <circle cx="12" cy="11.5" r="3.8" fill="${pill.dot}" />
-      <text x="22" y="15" fill="${palette.textSecondary}" font-size="10" font-weight="600">${escapeXml(pill.label)}</text>
+    <g transform="translate(${x.toFixed(1)}, 168)">
+      <rect width="${pillW.toFixed(1)}" height="24" rx="12" fill="${pill.bg}" stroke="${pill.stroke}" stroke-width="1" />
+      <circle cx="12.5" cy="12" r="4" fill="${pill.dot}" />
+      <text x="23" y="15.8" fill="${palette.textPrimary}" font-size="10" font-weight="600" opacity="0.92">${escapeXml(pill.label)}</text>
     </g>`;
     })
     .join("");
 
+  const topBarWidth = preset.topBarFull ? width - 2 : 112;
+  const topBarX = preset.topBarFull ? 1 : 22;
+  const strokeMain = preset.borderGradient ? "url(#cb-border)" : palette.border;
   const footerSources = ["GitHub", "ORCID", "OpenAlex"];
   if (state.wos.id) footerSources.push("WoS");
   if (state.scholar.url) footerSources.push("Scholar");
@@ -524,30 +646,45 @@ function buildSvg(state) {
       <stop offset="0%" stop-color="${palette.bg}" />
       <stop offset="100%" stop-color="${palette.bg2}" />
     </linearGradient>
+    <linearGradient id="cb-border" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${palette.accent}" stop-opacity="0.7" />
+      <stop offset="50%" stop-color="${palette.accent2}" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="${palette.border}" stop-opacity="1" />
+    </linearGradient>
+    <radialGradient id="cb-glow" cx="85%" cy="12%" r="55%">
+      <stop offset="0%" stop-color="${palette.accent}" stop-opacity="${preset.glowOpacity}" />
+      <stop offset="100%" stop-color="${palette.bg}" stop-opacity="0" />
+    </radialGradient>
     <style>
-      text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+      text { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     </style>
   </defs>
 
-  <rect x="0.5" y="0.5" width="${width - 1}" height="${height - 1}" rx="14" fill="url(#cb-bg)" stroke="${palette.border}" stroke-width="1" />
-  <rect x="20" y="0.5" width="82" height="3.2" rx="1.6" fill="${palette.accent}" />
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="${preset.radius}" fill="url(#cb-bg)" stroke="${strokeMain}" stroke-width="1.25" />
+  <rect x="0.75" y="0.75" width="${width - 1.5}" height="${height - 1.5}" rx="${preset.radius}" fill="url(#cb-glow)" />
+  <rect x="${topBarX}" y="0.75" width="${topBarWidth}" height="3.2" rx="1.6" fill="url(#cb-border)" />
 
-  <circle cx="42" cy="45" r="20" fill="${palette.cardBg}" stroke="${palette.accent}" stroke-width="1.6" />
-  <text x="42" y="50" text-anchor="middle" fill="${palette.accent}" font-size="14" font-weight="700">${initials}</text>
+  <circle cx="44" cy="48" r="21" fill="${palette.cardBg}" stroke="${palette.accent}" stroke-width="1.75" />
+  <text x="44" y="53.5" text-anchor="middle" fill="${palette.accent}" font-size="14.5" font-weight="800">${initials}</text>
 
-  <text x="74" y="39" fill="${palette.textPrimary}" font-size="16" font-weight="700">${safeName}</text>
-  <text x="74" y="58" fill="${palette.textSecondary}" font-size="11.5" font-weight="500">@${safeGithub}${followersText}</text>
+  <text x="77" y="42" fill="${palette.textPrimary}" font-size="16.5" font-weight="800">${safeName}</text>
+  <text x="77" y="61" fill="${palette.textSecondary}" font-size="11.5" font-weight="500">@${safeGithub}${followersText}</text>
 
-  <g transform="translate(${width - 178}, 26)">
-    <rect width="158" height="24" rx="12" fill="${palette.badgeBg}" stroke="${palette.border}" stroke-width="1" />
-    <circle cx="13" cy="12" r="4" fill="#a6ce39" />
-    <text x="23" y="15.8" fill="${palette.textSecondary}" font-size="10.5" font-weight="600">${safeOrcid}</text>
+  <g transform="translate(${width - 182}, 29)">
+    <rect width="162" height="25" rx="12.5" fill="rgba(166,206,57,0.10)" stroke="rgba(166,206,57,0.35)" stroke-width="1" />
+    <circle cx="13.5" cy="12.5" r="4" fill="#a6ce39" />
+    <text x="24" y="16.3" fill="${palette.textPrimary}" font-size="10.5" font-weight="600">${safeOrcid}</text>
   </g>
   ${metricBoxes}
   ${extraPillsSvg}
 
-  <text x="${width - 20}" y="${height - 9}" text-anchor="end" fill="${palette.textSecondary}" font-size="9.5" opacity="0.75">${escapeXml(footerSources.join(" · "))} — CiteBadge</text>
+  <text x="${width - 20}" y="${height - 10}" text-anchor="end" fill="${palette.textSecondary}" font-size="9.5" font-weight="500" opacity="0.78">${escapeXml(footerSources.join(" · "))} — CiteBadge</text>
 </svg>`;
+}
+
+function shieldChipMd(label, colorHex, url) {
+  const safeLabel = encodeURIComponent(label.replace(/-/g, "--"));
+  return `[![${label}](https://img.shields.io/badge/-${safeLabel}-${colorHex}?style=flat-square)](${url})`;
 }
 
 function renderAll() {
@@ -559,40 +696,51 @@ function renderAll() {
   const orcidUrl = `https://orcid.org/${state.orcid || "0000-0000-0000-0000"}`;
   const oaId = state.openalex || fetchedData.openAlexId;
 
-  const mdLinks = [`[ORCID](${orcidUrl})`];
+  const chips = [shieldChipMd("ORCID", "a6ce39", orcidUrl)];
   const htmlLinks = [
     `<a href="${orcidUrl}" target="_blank" rel="noopener noreferrer">ORCID</a>`,
   ];
 
   if (oaId) {
     const oaUrl = `https://openalex.org/${oaId}`;
-    mdLinks.push(`[OpenAlex](${oaUrl})`);
+    chips.push(shieldChipMd(`OpenAlex·${oaId}`, "0284c7", oaUrl));
     htmlLinks.push(`<a href="${oaUrl}" target="_blank" rel="noopener noreferrer">OpenAlex</a>`);
   }
   if (state.wos.url) {
-    mdLinks.push(`[Web of Science (${state.wos.id})](${state.wos.url})`);
+    chips.push(shieldChipMd(`WoS·${state.wos.id}`, "5e33bf", state.wos.url));
     htmlLinks.push(
       `<a href="${state.wos.url}" target="_blank" rel="noopener noreferrer">Web of Science</a>`
     );
   }
   if (state.scholar.url) {
-    mdLinks.push(`[Google Scholar](${state.scholar.url})`);
+    chips.push(shieldChipMd("Google Scholar", "4285f4", state.scholar.url));
     htmlLinks.push(
       `<a href="${state.scholar.url}" target="_blank" rel="noopener noreferrer">Google Scholar</a>`
     );
   }
 
   els.mdCode.textContent =
-    `[![${alt}](${state.assetPath})](${orcidUrl})\n\n` + mdLinks.join(" · ");
+    `[![${alt}](${state.assetPath})](${orcidUrl})\n\n` + chips.join(" ");
 
-  els.htmlCode.textContent =
-    `<p>\n  <a href="${orcidUrl}" target="_blank" rel="noopener noreferrer">\n` +
-    `    <img src="${state.assetPath}" alt="${alt}" />\n  </a>\n  <br />\n` +
-    `  ${htmlLinks.join(" · ")}\n</p>`;
+  if (state.autoTheme) {
+    const darkAsset = state.assetPath.replace(/\.svg$/i, "-dark.svg");
+    const lightAsset = state.assetPath.replace(/\.svg$/i, "-light.svg");
+    els.htmlCode.textContent =
+      `<p align="center">\n  <a href="${orcidUrl}" target="_blank" rel="noopener noreferrer">\n` +
+      `    <picture>\n` +
+      `      <source media="(prefers-color-scheme: dark)" srcset="${darkAsset}" />\n` +
+      `      <source media="(prefers-color-scheme: light)" srcset="${lightAsset}" />\n` +
+      `      <img src="${state.assetPath}" alt="${alt}" width="580" />\n` +
+      `    </picture>\n  </a>\n  <br />\n  ${htmlLinks.join(" · ")}\n</p>`;
+  } else {
+    els.htmlCode.textContent =
+      `<p align="center">\n  <a href="${orcidUrl}" target="_blank" rel="noopener noreferrer">\n` +
+      `    <img src="${state.assetPath}" alt="${alt}" width="580" />\n  </a>\n  <br />\n  ${htmlLinks.join(" · ")}\n</p>`;
+  }
 }
 
 /* ==========================================================================
-   Downloads (SVG & PNG 2x) and Shareable Config Link
+   Downloads & Share Link
    ========================================================================== */
 
 function triggerDownload(blob, filename) {
@@ -618,7 +766,7 @@ els.dlPng.addEventListener("click", () => {
   img.onload = () => {
     const scale = 2;
     const canvas = document.createElement("canvas");
-    canvas.width = 560 * scale;
+    canvas.width = 580 * scale;
     canvas.height = currentHeight * scale;
     const ctx = canvas.getContext("2d");
     ctx.scale(scale, scale);
@@ -636,6 +784,7 @@ els.shareUrl.addEventListener("click", async () => {
   const params = new URLSearchParams();
   if (state.github) params.set("github", state.github);
   if (state.orcid) params.set("orcid", state.orcid);
+  if (state.preset !== "aurora") params.set("preset", state.preset);
   if (state.theme !== "dark") params.set("theme", state.theme);
   if (state.accent) params.set("accent", state.accent);
   if (state.openalex) params.set("openalex", state.openalex);
@@ -656,7 +805,7 @@ els.shareUrl.addEventListener("click", async () => {
 });
 
 /* ==========================================================================
-   Form Events & Initialization
+   Events & Init
    ========================================================================== */
 
 async function handleFetch(e) {
@@ -702,8 +851,12 @@ els.accentInput.addEventListener("input", () => {
 });
 
 [
+  els.preset,
   els.theme,
   els.assetPath,
+  els.highlightTop,
+  els.autoTheme,
+  els.zeroAsNew,
   els.github,
   els.orcid,
   els.openalex,
@@ -737,6 +890,7 @@ document.querySelectorAll(".copy-btn").forEach((btn) => {
   if (params.get("openalex")) els.openalex.value = params.get("openalex");
   if (params.get("wos")) els.wos.value = params.get("wos");
   if (params.get("scholar")) els.scholar.value = params.get("scholar");
+  if (params.get("preset") && PRESETS[params.get("preset")]) els.preset.value = params.get("preset");
   if (params.get("theme") === "light") els.theme.value = "light";
 
   const accent = (params.get("accent") || "").replace(/^#/, "");
@@ -745,12 +899,9 @@ document.querySelectorAll(".copy-btn").forEach((btn) => {
     els.accentColor.value = `#${accent}`;
   }
 
-  // Default strictly to English unless explicitly set in URL (?lang=es)
   const urlLang = params.get("lang");
-  const initialLang = urlLang === "es" ? "es" : "en";
-  applyLanguage(initialLang);
+  applyLanguage(urlLang === "es" ? "es" : "en");
 
-  // Only query live APIs automatically if valid GitHub & ORCID were passed via URL
   if (GITHUB_USER_RE.test(els.github.value.trim()) && ORCID_RE.test(els.orcid.value.trim().toUpperCase())) {
     handleFetch();
   }
